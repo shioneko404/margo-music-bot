@@ -87,7 +87,7 @@ java -version
 
 ## 步驟三：下載瑪格
 
-1. 到本專案的 **[Releases](../../releases/latest)** 頁面，下載這三個檔案：
+1. 到本專案的 **[Releases](https://github.com/shioneko404/margo-music-bot/releases/latest)** 頁面，下載這三個檔案：
    - `NextVoiceCord.jar`：瑪格本體
    - `start-margo.bat`：Windows 啟動檔
    - `start-margo.sh`：Mac / Linux 啟動檔
@@ -290,7 +290,7 @@ performance {
 需要 **JDK 25** 和 **Maven**：
 
 ```bash
-git clone https://github.com/<你的帳號>/margo-music-bot.git
+git clone https://github.com/shioneko404/margo-music-bot.git
 cd margo-music-bot
 mvn -DskipTests package
 ```
