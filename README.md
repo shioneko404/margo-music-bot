@@ -279,6 +279,36 @@ performance {
 - 代理節點選**離主機近、速度快**的國家，例如主機在德國就選德國節點。距離太遠（例如歐洲主機配台灣節點）可能慢到斷音、指令逾時。
 - **怎麼確認代理有生效**：故意把密碼改錯再重開瑪格，YouTube 應該要播不了；改回正確密碼就能播，代表代理真的有在用。
 
+#### 要買哪種代理？
+
+| 挑選重點 | 說明 |
+|---|---|
+| **類型** | 買「**動態住宅代理**」（英文是 Rotating Residential Proxy），按流量（GB）計費。**不要買機房代理**（Datacenter Proxy），YouTube 一樣會擋 |
+| **用量** | 一小時音樂約 60～70MB，**1GB 大約能聽 15 小時**。先買最小的方案試用就好 |
+| **國家** | 要能指定國家，選跟主機同一國或鄰近的國家 |
+| **固定 IP** | 要支援「固定工作階段」（Sticky Session），讓一首歌播放期間 IP 不會一直換 |
+
+瑪格目前實際在用的是 **NovProxy 的動態住宅代理**（2026 年 12 月購買時約 1.1 美元／GB，價格以官網為準；這不是業配，只是我們實測可用）。主機在德國時的設定範例：
+
+```hocon
+proxy {
+  host = "us.novproxy.io"
+  port = 1000
+  username = "你的帳號-region-DE-sid-margo1-t-30"
+  password = "你的密碼"
+  lavaplayer = true
+  jda = false
+  github = false
+}
+```
+
+- `region-DE`：用德國的 IP。換成你主機所在國家的代碼，例如美國 `US`、日本 `JP`。
+- `sid-margo1`：工作階段名稱，隨便取；名稱相同就會盡量沿用同一個 IP。
+- `t-30`：同一個 IP 最多用 30 分鐘才換。
+- 實測（主機在德國柏林）：用台灣 IP 只有約 100KB/s，會斷音、指令逾時；用德國或美國 IP 約 650KB/s，YouTube 都能順利播放。
+- 某個入口主機連不上的話（我們從德國連新加坡入口就連不上），改用官網列出的其他入口。
+- 帳號、密碼和入口主機的格式以代理商後台顯示的為準；換別家代理商也可以，照上面的挑選重點選就好。
+
 ### 解法三：poToken 或 OAuth
 
 `config.txt` 的 `playback.youtube` 區段可以填 `poToken`／`visitorData`，或把 `useOAuth` 設成 `true` 用 Google 帳號登入。做法請參考 [youtube-source 的說明](https://github.com/lavalink-devs/youtube-source#using-a-potoken)。
