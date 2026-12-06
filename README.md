@@ -32,7 +32,7 @@
 | **代理真的會套到 YouTube** | 原版的代理設定其實沒有作用在 YouTube 上（設定得太早，YouTube 模組也沒接上）。雲端主機的 IP 被 YouTube 擋掉時，這個修正讓住宅代理真的派得上用場。 |
 | **整體音量調小** | 原版音量太大聲。瑪格預設把整體音量降到原版的 13%（`/volume 100` 大約等於原版的 `/volume 13`），開著聊天也不吵；覺得太小聲可以用啟動參數 `-Dmargo.gain` 調大。 |
 | **`/play` 打字時不去搜尋** | 原版每打一個字就去 YouTube 搜尋一次，網路一慢就出現「應用程式沒有回應」，還會拖慢真正的點歌。瑪格改成直接用你打的字，按下 Enter 才搜尋。 |
-| **較新的 YouTube 擷取模組** | Releases 裡的 jar 換成實測可以播放的 `youtube-source` 快照版本。 |
+| **較新的 YouTube 擷取模組** | Releases（發行版本）裡的 jar 換成實測可以播放的 `youtube-source` 快照版本。 |
 
 改過的地方在程式碼裡都標有「瑪格本機修改」註解。
 
@@ -51,14 +51,16 @@
 
 ## 步驟一：建立 Discord 機器人
 
-1. 打開 [Discord Developer Portal](https://discord.com/developers/applications)，登入後按右上角 **New Application**，取個名字（例如「瑪格」），勾選同意條款後按 **Create**。
-2. 在 **General Information** 頁，記下 **Application ID**（步驟六會用到）。
-3. 點左邊的 **Bot**：
+1. 打開 [Discord Developer Portal](https://discord.com/developers/applications)（Discord 開發者平台），登入後按右上角的「**＋ 建立**」（英文介面是 Create）→「**建立空白應用程式**」（Create blank app）。也可以直接按「應用程式」標題旁的「**新建應用程式**」（New Application）。
+   - 取個名字（例如「瑪格」）。如果有「**團隊**」（Team）選項，保持「**個人**」（Personal）就好，**不用建立團隊**。
+   - 按「**建立**」（Create）就完成了，按下去就代表同意 Discord 的開發人員條款。
+2. 在「**一般資訊**」（General Information）頁，記下「**應用程式 ID**」（Application ID），步驟六會用到。
+3. 點左邊的「**機器人**」（Bot）：
    - 換上你準備好的頭像和名字。
-   - 按 **Reset Token**，複製出現的 Token。
-     > ⚠️ Token 就是機器人的密碼。不要給任何人、不要貼到聊天室、不要上傳到 GitHub。外洩了就回來按 Reset Token 換一組。
-   - 往下找到 **Privileged Gateway Intents**，打開 **Message Content Intent**，按 **Save Changes**。
-   - 如果想讓別人也能邀請你的瑪格，打開 **Public Bot**；只給自己伺服器用就關掉。
+   - 按「**重設權杖**」（Reset Token），跳出確認視窗時按「**確定要做！**」（Yes, do it!），再複製出現的權杖（Token）。
+     > ⚠️ 權杖（Token）就是機器人的密碼。不要給任何人、不要貼到聊天室、不要上傳到 GitHub。外洩了就回來按「重設權杖」換一組。
+   - 往下找到 **Privileged Gateway Intents**（特權意圖，中文介面也是顯示英文），打開 **Message Content Intent**（讀取訊息內容），再按下方的「**儲存變更**」（Save Changes）。
+   - 如果想讓別人也能邀請你的瑪格，打開「**公開機器人**」（Public Bot）；只給自己伺服器用就關掉。
 4. 順便拿你自己的 **Discord 使用者 ID**（步驟四會用到）：Discord 的「使用者設定 → 進階」打開 **開發者模式**，然後在任何地方對自己的名字按右鍵 →「複製使用者 ID」。
 
 ---
@@ -67,7 +69,7 @@
 
 瑪格需要 **Java 25 以上**。
 
-- **Windows / Mac**：到 [Adoptium](https://adoptium.net/temurin/releases/?version=25) 下載 **Temurin 25** 的安裝檔（Windows 選 `.msi`、Mac 選 `.pkg`），一路按下一步。安裝時如果有「Set JAVA_HOME」「Add to PATH」的選項，都勾起來。
+- **Windows / Mac**：到 [Adoptium](https://adoptium.net/temurin/releases/?version=25) 下載 **Temurin 25** 的安裝檔（Windows 選 `.msi`、Mac 選 `.pkg`），一路按「Next」（下一步）。安裝時如果有「Set JAVA_HOME」（設定 JAVA_HOME）、「Add to PATH」（加入 PATH）的選項，都勾起來。
 - **Ubuntu / Debian**：
   ```bash
   sudo apt update
@@ -87,7 +89,7 @@ java -version
 
 ## 步驟三：下載瑪格
 
-1. 到本專案的 **[Releases](https://github.com/shioneko404/margo-music-bot/releases/latest)** 頁面，下載這三個檔案：
+1. 到本專案的 **[Releases](https://github.com/shioneko404/margo-music-bot/releases/latest)**（發行版本）頁面，在「**Assets**」（附件）底下下載這三個檔案：
    - `NextVoiceCord.jar`：瑪格本體
    - `start-margo.bat`：Windows 啟動檔
    - `start-margo.sh`：Mac / Linux 啟動檔
@@ -97,7 +99,7 @@ java -version
 
 ## 步驟四：修改設定檔
 
-1. 在 `margo` 資料夾裡打開終端機（Windows：在資料夾空白處按住 Shift 再按右鍵 →「在終端機中開啟」），執行：
+1. 在 `margo` 資料夾裡打開終端機（Windows：在資料夾空白處按住 Shift 再按右鍵 →「在終端機中開啟」；Windows 10 是「在這裡開啟 PowerShell 視窗」），執行：
    ```bash
    java -jar NextVoiceCord.jar generate-config
    ```
@@ -153,7 +155,7 @@ java -version
 
 ## 步驟六：邀請瑪格進伺服器
 
-把下面網址的 `你的ApplicationID` 換成步驟一記下的 Application ID，貼到瀏覽器打開，選你的伺服器：
+把下面網址的 `你的ApplicationID` 換成步驟一記下的應用程式 ID（Application ID），貼到瀏覽器打開，選你的伺服器：
 
 ```
 https://discord.com/oauth2/authorize?client_id=你的ApplicationID&permissions=274948549696&scope=bot+applications.commands
@@ -161,7 +163,7 @@ https://discord.com/oauth2/authorize?client_id=你的ApplicationID&permissions=2
 
 這條網址已經勾好瑪格需要的權限：檢視頻道、傳送訊息、在討論串中傳送訊息、嵌入連結、附加檔案、讀取訊息歷史、管理訊息、新增反應、使用外部表情符號、連接語音、在語音中發言、更改暱稱。
 
-> 💡 想讓別人在瑪格的個人檔案上直接按「新增應用程式」：到 Developer Portal 的 **Installation** 頁，Install Link 選 **Discord Provided Link**；安裝內容只勾 **Guild Install**；範圍勾 `bot`、`applications.commands`，權限勾上面那些。（需要先打開 Public Bot。）
+> 💡 想讓別人在瑪格的個人檔案上直接按「新增應用程式」：到 Developer Portal 左邊的「**安裝**」（Installation）頁：「**安裝背景**」（Installation Contexts）只勾「**公會安裝**」（Guild Install，就是安裝到伺服器）；「**安裝連結**」（Install Link）選「**Discord 提供的連結**」（Discord Provided Link）；「**預設安裝設定**」（Default Install Settings）的「**範圍**」（Scopes）勾 `bot`、`applications.commands`，「**權限**」（Permissions）勾上面那些。（要先打開「公開機器人」。）
 
 ---
 
@@ -243,7 +245,7 @@ pm2 startup        # 照它印出來的那行指令再執行一次
 
 ### 症狀
 
-點 YouTube 的歌時出現「**Sign in to confirm you're not a bot**」、一直載入失敗，或只有部分影片能播。這代表 **YouTube 擋了你主機的 IP**，雲端主機（機房 IP）特別常見。
+點 YouTube 的歌時出現「**Sign in to confirm you're not a bot**」（請登入以確認你不是機器人）、一直載入失敗，或只有部分影片能播。這代表 **YouTube 擋了你主機的 IP**，雲端主機（機房 IP）特別常見。
 
 ### 解法一：用家裡的電腦跑
 
@@ -303,7 +305,7 @@ YouTube 改版導致播不了時，可以換成更新的 `youtube-source` 快照
 mvn -DskipTests -Dyoutube-source.version=<commit編號>-SNAPSHOT package
 ```
 
-Releases 裡的 jar 用的是 `e41dd95f8bd134b51e75080fb28cc805fecb431a-SNAPSHOT`。
+Releases（發行版本）裡的 jar 用的是 `e41dd95f8bd134b51e75080fb28cc805fecb431a-SNAPSHOT`。
 
 ---
 
