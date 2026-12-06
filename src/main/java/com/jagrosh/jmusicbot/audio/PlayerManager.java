@@ -123,16 +123,16 @@ public class PlayerManager extends DefaultAudioPlayerManager
     }
 
 
-    // 瑪格本機修改：整體增益，預設 0.5（音量減半）。可用 JVM 參數 -Dmargo.gain=0.4 之類調整，不用重新建置。
+    // 瑪格本機修改：整體增益，預設 0.13（約原版音量的 13%）。可用 JVM 參數 -Dmargo.gain=0.3 之類調整，不用重新建置。
     private static final float MARGO_GAIN = parseMargoGain();
 
     private static float parseMargoGain()
     {
         try {
-            float g = Float.parseFloat(System.getProperty("margo.gain", "0.5"));
-            return (g > 0f && g <= 2f) ? g : 0.5f;
+            float g = Float.parseFloat(System.getProperty("margo.gain", "0.13"));
+            return (g > 0f && g <= 2f) ? g : 0.13f;
         } catch (NumberFormatException e) {
-            return 0.5f;
+            return 0.13f;
         }
     }
 

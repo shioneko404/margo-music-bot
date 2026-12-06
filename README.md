@@ -30,7 +30,7 @@
 | 修改 | 說明 |
 |---|---|
 | **代理真的會套到 YouTube** | 原版的代理設定其實沒有作用在 YouTube 上（設定得太早，YouTube 模組也沒接上）。雲端主機的 IP 被 YouTube 擋掉時，這個修正讓住宅代理真的派得上用場。 |
-| **整體音量可以調小** | 原版音量偏大。瑪格預設把整體音量減半，`/volume 100` 等於原本的一半；用啟動參數 `-Dmargo.gain` 還能再調。 |
+| **整體音量調小** | 原版音量太大聲。瑪格預設把整體音量降到原版的 13%（`/volume 100` 大約等於原版的 `/volume 13`），開著聊天也不吵；覺得太小聲可以用啟動參數 `-Dmargo.gain` 調大。 |
 | **`/play` 打字時不去搜尋** | 原版每打一個字就去 YouTube 搜尋一次，網路一慢就出現「應用程式沒有回應」，還會拖慢真正的點歌。瑪格改成直接用你打的字，按下 Enter 才搜尋。 |
 | **較新的 YouTube 擷取模組** | Releases 裡的 jar 換成實測可以播放的 `youtube-source` 快照版本。 |
 
@@ -174,7 +174,7 @@ https://discord.com/oauth2/authorize?client_id=你的ApplicationID&permissions=2
 sudo npm install -g pm2
 
 # 在 margo 資料夾裡啟動瑪格
-pm2 start "$(which java)" --name margo --interpreter none -- -Xmx1g -Dmargo.gain=0.5 -jar NextVoiceCord.jar --nogui
+pm2 start "$(which java)" --name margo --interpreter none -- -Xmx1g -Dmargo.gain=0.13 -jar NextVoiceCord.jar --nogui
 
 # 設定開機自動啟動
 pm2 save
@@ -232,7 +232,7 @@ pm2 startup        # 照它印出來的那行指令再執行一次
 
 | 參數 | 預設 | 作用 |
 |---|---|---|
-| `-Dmargo.gain=0.5` | `0.5` | 整體音量倍率。`0.5` 是原版音量的一半，`1` 是原版音量，數字越小越小聲。 |
+| `-Dmargo.gain=0.13` | `0.13` | 整體音量倍率。`0.13` 約是原版音量的 13%，`0.5` 是一半，`1` 是原版音量；數字越小越小聲。 |
 | `-Dmargo.autocompleteSearch=true` | 關閉 | 恢復原版「打字時跳出 YouTube 搜尋建議」。家用網路夠快可以打開。 |
 
 `/volume` 是在這個整體音量之上再調整，適合臨時調大調小；`-Dmargo.gain` 適合一次設定好整體的基準。

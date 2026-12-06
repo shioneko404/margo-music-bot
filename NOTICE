@@ -3,7 +3,7 @@ A modified version of NextVoiceCord.
 
 Modifications in this repository (marked "瑪格本機修改" in the source):
   - the configured proxy is applied to the YouTube source;
-  - a global gain filter controlled by -Dmargo.gain (default 0.5);
+  - a global gain filter controlled by -Dmargo.gain (default 0.13);
   - /play autocomplete no longer searches YouTube unless
     -Dmargo.autocompleteSearch=true is set.
 
