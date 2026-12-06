@@ -1,3 +1,17 @@
+margo-music-bot
+A modified version of NextVoiceCord.
+
+Modifications in this repository (marked "瑪格本機修改" in the source):
+  - the configured proxy is applied to the YouTube source;
+  - a global gain filter controlled by -Dmargo.gain (default 0.5);
+  - /play autocomplete no longer searches YouTube unless
+    -Dmargo.autocompleteSearch=true is set.
+
+margo-music-bot is not affiliated with, endorsed by, or sponsored by the
+NextVoiceCord, JMusicBot, or Vocard projects or their authors.
+
+--------------------------------------------------------------------------------
+
 NextVoiceCord
 Copyright 2026 adan (xx445469)
 

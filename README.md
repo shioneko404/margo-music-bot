@@ -1,228 +1,318 @@
-# NextVoiceCord
+# 🎵 瑪格 Margo — 自己架一隻 Discord 音樂機器人
 
-**English** | [繁體中文](README.zh-TW.md)
+瑪格是「魔女機器人」系列裡負責放音樂的那一位：在語音頻道播 YouTube、Spotify、SoundCloud，有點歌、排隊、投票跳過、DJ 身分組這些功能，全中文介面。
 
-[![Build](https://github.com/xx445469/NextVoiceCord/actions/workflows/build-and-test.yml/badge.svg?branch=main)](https://github.com/xx445469/NextVoiceCord/actions/workflows/build-and-test.yml)
-[![Release](https://img.shields.io/github/v/release/xx445469/NextVoiceCord?include_prereleases&sort=semver&label=release)](https://github.com/xx445469/NextVoiceCord/releases)
-[![Downloads](https://img.shields.io/github/downloads/xx445469/NextVoiceCord/total?label=downloads)](https://github.com/xx445469/NextVoiceCord/releases)
-[![Java](https://img.shields.io/badge/Java-25-orange)](https://adoptium.net/)
-[![License](https://img.shields.io/github/license/xx445469/NextVoiceCord)](LICENSE)
-[![Changelog](https://img.shields.io/badge/changelog-CHANGELOG.md-blue)](CHANGELOG.md)
+這個專案是 [NextVoiceCord](https://github.com/xx445469/NextVoiceCord) 的修改版。照著下面的教學一步一步做，你也能在自己的伺服器養一隻瑪格。
 
-A self-hosted Discord music bot — the playback core of **JMusicBot**, wearing a
-**Vocard**-style interface, with full multi-language support and a
-continuously self-updating YouTube extraction layer.
+> 這是粉絲自製的專案，與《魔法少女ノ魔女裁判》及其官方沒有任何關係。瑪格的名字取自該作角色，**角色圖片的版權屬於原作**，所以這裡不附頭像，請自己準備。
 
-> **Status:** beta. Usable, but pinned to an unreleased `youtube-source` build —
-> see [Beta caveat](#beta-caveat).
+**目錄**
 
----
-
-## Quick start
-
-Java 25 or newer is required.
-
-```bash
-# 1. Get the jar from the releases page, then generate a config
-java -jar NextVoiceCord.jar generate-config
-
-# 2. Put your bot token and owner ID in config.txt, then run it
-java -jar NextVoiceCord.jar
-```
-
-| Flag | What it does |
-|---|---|
-| *(none)* | Opens the desktop window. |
-| `--nogui` | Runs headless. Use this on a server or over SSH. |
-| `--web <port>` | Serves the web panel on that port. Works with or without `--nogui`. |
-| `generate-config` | Writes a default `config.txt` and exits. |
-
-The web panel binds `127.0.0.1` by default. To reach it from another device set
-`web.bindAddress = "0.0.0.0"` — but note it speaks plain HTTP, so the token it
-prints at startup travels in the clear on that network. Do not forward the port.
-
-### Docker
-
-Images are published to GHCR on every release.
-
-```bash
-mkdir -p ./nextvoicecord && sudo chown 10001:10001 ./nextvoicecord
-
-docker run -d --name nextvoicecord \
-  -v "$PWD/nextvoicecord:/musicbot" \
-  -p 8080:8080 \
-  ghcr.io/xx445469/nextvoicecord:latest
-```
-
-The container runs as UID 10001, so the mounted directory has to be writable by it —
-that is what the `chown` is for. Put `config.txt` in that directory. `-p` is only
-needed if you want the web panel, and reaching it from outside the container also
-needs `web.bindAddress = "0.0.0.0"` in the config.
-
-There is a [`docker-compose.example.yml`](docker-compose.example.yml) to copy from.
-
-### Building from source
-
-```bash
-git clone https://github.com/xx445469/NextVoiceCord.git
-cd NextVoiceCord
-mvn clean package           # jar lands in target/
-```
+- [瑪格和原版有什麼不同](#瑪格和原版有什麼不同)
+- [你需要準備](#你需要準備)
+- [步驟一：建立 Discord 機器人](#步驟一建立-discord-機器人)
+- [步驟二：安裝 Java](#步驟二安裝-java)
+- [步驟三：下載瑪格](#步驟三下載瑪格)
+- [步驟四：修改設定檔](#步驟四修改設定檔)
+- [步驟五：啟動](#步驟五啟動)
+- [步驟六：邀請瑪格進伺服器](#步驟六邀請瑪格進伺服器)
+- [步驟七：讓瑪格 24 小時開著](#步驟七讓瑪格-24-小時開著雲端主機)
+- [常用指令](#常用指令)
+- [調整音量和其他設定](#調整音量和其他設定)
+- [YouTube 播不了怎麼辦](#youtube-播不了怎麼辦)
+- [自己從原始碼建置](#自己從原始碼建置進階)
+- [授權與致謝](#授權與致謝)
 
 ---
 
-## Configuration
+## 瑪格和原版有什麼不同
 
-Everything lives in `config.txt`, which is generated with comments explaining each
-option. The two that must be set before the bot will start:
-
-| Key | What it is |
+| 修改 | 說明 |
 |---|---|
-| `discord.token` | From the Bot tab of your [Discord application](https://discord.com/developers/applications) |
-| `discord.owner` | Your own Discord user ID |
+| **代理真的會套到 YouTube** | 原版的代理設定其實沒有作用在 YouTube 上（設定得太早，YouTube 模組也沒接上）。雲端主機的 IP 被 YouTube 擋掉時，這個修正讓住宅代理真的派得上用場。 |
+| **整體音量可以調小** | 原版音量偏大。瑪格預設把整體音量減半，`/volume 100` 等於原本的一半；用啟動參數 `-Dmargo.gain` 還能再調。 |
+| **`/play` 打字時不去搜尋** | 原版每打一個字就去 YouTube 搜尋一次，網路一慢就出現「應用程式沒有回應」，還會拖慢真正的點歌。瑪格改成直接用你打的字，按下 Enter 才搜尋。 |
+| **較新的 YouTube 擷取模組** | Releases 裡的 jar 換成實測可以播放的 `youtube-source` 快照版本。 |
 
-Worth knowing about:
+改過的地方在程式碼裡都標有「瑪格本機修改」註解。
 
-| Key | Default | What it does |
+---
+
+## 你需要準備
+
+- **一台能一直開著的電腦或雲端主機**：Windows、Mac、Linux 都可以。電腦關機瑪格就會下線。
+  - 用家裡的電腦最簡單，YouTube 幾乎不會擋家用網路。
+  - 用雲端主機（VPS）可以 24 小時開著，但 YouTube 常常擋機房的 IP，見 [YouTube 播不了怎麼辦](#youtube-播不了怎麼辦)。
+  - 記憶體至少 1GB 可用。
+- **Java 25 或更新版本**（下面教你裝）。
+- **一個 Discord 帳號**，以及你要放瑪格的伺服器的「管理伺服器」權限。
+
+---
+
+## 步驟一：建立 Discord 機器人
+
+1. 打開 [Discord Developer Portal](https://discord.com/developers/applications)，登入後按右上角 **New Application**，取個名字（例如「瑪格」），勾選同意條款後按 **Create**。
+2. 在 **General Information** 頁，記下 **Application ID**（步驟六會用到）。
+3. 點左邊的 **Bot**：
+   - 換上你準備好的頭像和名字。
+   - 按 **Reset Token**，複製出現的 Token。
+     > ⚠️ Token 就是機器人的密碼。不要給任何人、不要貼到聊天室、不要上傳到 GitHub。外洩了就回來按 Reset Token 換一組。
+   - 往下找到 **Privileged Gateway Intents**，打開 **Message Content Intent**，按 **Save Changes**。
+   - 如果想讓別人也能邀請你的瑪格，打開 **Public Bot**；只給自己伺服器用就關掉。
+4. 順便拿你自己的 **Discord 使用者 ID**（步驟四會用到）：Discord 的「使用者設定 → 進階」打開 **開發者模式**，然後在任何地方對自己的名字按右鍵 →「複製使用者 ID」。
+
+---
+
+## 步驟二：安裝 Java
+
+瑪格需要 **Java 25 以上**。
+
+- **Windows / Mac**：到 [Adoptium](https://adoptium.net/temurin/releases/?version=25) 下載 **Temurin 25** 的安裝檔（Windows 選 `.msi`、Mac 選 `.pkg`），一路按下一步。安裝時如果有「Set JAVA_HOME」「Add to PATH」的選項，都勾起來。
+- **Ubuntu / Debian**：
+  ```bash
+  sudo apt update
+  sudo apt install openjdk-25-jre-headless
+  ```
+  系統太舊找不到這個套件的話，照 [Adoptium 的 Linux 說明](https://adoptium.net/installation/linux/) 加入他們的套件庫再裝。
+
+裝好後打開終端機（Windows 是「命令提示字元」或 PowerShell）輸入：
+
+```bash
+java -version
+```
+
+看到 `25` 或更大的數字就成功了。
+
+---
+
+## 步驟三：下載瑪格
+
+1. 到本專案的 **[Releases](../../releases/latest)** 頁面，下載這三個檔案：
+   - `NextVoiceCord.jar`：瑪格本體
+   - `start-margo.bat`：Windows 啟動檔
+   - `start-margo.sh`：Mac / Linux 啟動檔
+2. 建立一個新資料夾（例如 `margo`），把它們放進去。
+
+---
+
+## 步驟四：修改設定檔
+
+1. 在 `margo` 資料夾裡打開終端機（Windows：在資料夾空白處按住 Shift 再按右鍵 →「在終端機中開啟」），執行：
+   ```bash
+   java -jar NextVoiceCord.jar generate-config
+   ```
+   資料夾裡會多出一個 `config.txt`。
+2. 用記事本（建議用 [VS Code](https://code.visualstudio.com/) 或 Notepad++）打開 `config.txt`，找到下面這些地方改掉：
+
+   ```hocon
+   discord {
+     token = "貼上步驟一的 Token"
+     owner = 你的Discord使用者ID
+   }
+   ```
+   ```hocon
+   ui {
+     language = "ZHTW"
+   }
+   ```
+   ```hocon
+   gui {
+     enabled = false
+   }
+   ```
+
+   - `owner` 是數字，**不要**加引號；`token` 要加引號。
+   - `language = "ZHTW"` 讓瑪格說繁體中文。
+   - `gui.enabled = false` 是不開桌面視窗。家裡電腦想看視窗可以設成 `true`，雲端主機一定要 `false`。
+3. 存檔。
+
+其他常用設定（不改也能用）：
+
+| 設定 | 說明 |
+|---|---|
+| `voice.aloneTimeUntilStopSeconds` | 語音頻道只剩瑪格時，幾秒後自動離開並清空清單。預設 `10`，`0` 是不離開。覺得太快可以改成 `60`。 |
+| `playback.skipRatio` | 投票跳過需要多少比例的人同意，例如 `0.55`。 |
+| `playback.maxTrackSeconds` | 單首歌最長幾秒，`0` 是不限制。 |
+
+設定檔裡每個項目上面都有英文註解，可以照著改。
+
+---
+
+## 步驟五：啟動
+
+- **Windows**：雙擊 `start-margo.bat`。會開一個黑色視窗顯示紀錄，**不要關掉它**，關掉瑪格就下線了。
+- **Mac / Linux**：在資料夾裡執行
+  ```bash
+  chmod +x start-margo.sh
+  ./start-margo.sh
+  ```
+
+紀錄裡出現 `[JDA]: Finished Loading!` 就是上線了。第一次啟動會自動註冊斜線指令，通常幾分鐘內就會出現在 Discord（最久可能要等一小時）。
+
+---
+
+## 步驟六：邀請瑪格進伺服器
+
+把下面網址的 `你的ApplicationID` 換成步驟一記下的 Application ID，貼到瀏覽器打開，選你的伺服器：
+
+```
+https://discord.com/oauth2/authorize?client_id=你的ApplicationID&permissions=274948549696&scope=bot+applications.commands
+```
+
+這條網址已經勾好瑪格需要的權限：檢視頻道、傳送訊息、在討論串中傳送訊息、嵌入連結、附加檔案、讀取訊息歷史、管理訊息、新增反應、使用外部表情符號、連接語音、在語音中發言、更改暱稱。
+
+> 💡 想讓別人在瑪格的個人檔案上直接按「新增應用程式」：到 Developer Portal 的 **Installation** 頁，Install Link 選 **Discord Provided Link**；安裝內容只勾 **Guild Install**；範圍勾 `bot`、`applications.commands`，權限勾上面那些。（需要先打開 Public Bot。）
+
+---
+
+## 步驟七：讓瑪格 24 小時開著（雲端主機）
+
+在 Linux 主機上，建議用 [pm2](https://pm2.keymetrics.io/) 讓瑪格當機自動重開、主機重開機也會自動啟動：
+
+```bash
+# 安裝 Node.js 後再裝 pm2
+sudo npm install -g pm2
+
+# 在 margo 資料夾裡啟動瑪格
+pm2 start "$(which java)" --name margo --interpreter none -- -Xmx1g -Dmargo.gain=0.5 -jar NextVoiceCord.jar --nogui
+
+# 設定開機自動啟動
+pm2 save
+pm2 startup        # 照它印出來的那行指令再執行一次
+```
+
+常用操作：`pm2 logs margo` 看紀錄、`pm2 restart margo` 重開、`pm2 stop margo` 停止。
+
+> ⚠️ 要改 `-Dmargo.gain` 之類的啟動參數時，`pm2 restart` 不會套用新參數，要先 `pm2 delete margo` 再重新 `pm2 start`。
+
+---
+
+## 常用指令
+
+**所有人都能用（要先進語音頻道）**
+
+| 指令 | 作用 |
+|---|---|
+| `/play 歌名或網址` | 點歌。打關鍵字會直接播第一個搜尋結果，怕放錯歌就貼連結 |
+| `/search 關鍵字` | 搜尋並從結果裡挑 |
+| `/skip` | 投票跳過這首 |
+| `/queue` | 看播放清單 |
+| `/nowplaying` | 現在播什麼 |
+| `/shuffle` | 打亂清單 |
+| `/remove 編號` | 移除自己點的歌 |
+| `/seek 時間` | 跳到指定時間 |
+
+**DJ 指令（需要 DJ 身分組或「管理伺服器」權限）**
+
+| 指令 | 作用 |
+|---|---|
+| `/pause` | 暫停／繼續 |
+| `/stop` | 停止並清空清單 |
+| `/volume 0-150` | 音量 |
+| `/repeat` | 循環模式 |
+| `/skipto 編號` | 直接跳到第幾首 |
+| `/forceskip` | 強制跳過 |
+| `/forceremove 成員` | 移除某人點的所有歌 |
+
+**管理員設定**
+
+| 指令 | 作用 |
+|---|---|
+| `/setdj 身分組` | 指定 DJ 身分組（選 @everyone 就是所有人都能用 DJ 指令） |
+| `/settc`、`/setvc` | 限制只能在某個文字／語音頻道使用 |
+| `/settings` | 查看所有設定 |
+
+完整清單在 Discord 輸入 `/help` 就看得到。
+
+---
+
+## 調整音量和其他設定
+
+這些是瑪格版才有的啟動參數，加在 `java` 和 `-jar` 中間（Windows 改 `start-margo.bat`、Linux 改 `start-margo.sh` 或 pm2 指令）：
+
+| 參數 | 預設 | 作用 |
 |---|---|---|
-| `ui.language` | `EN` | What the bot replies in. Individual servers and users can override it. |
-| `gui.language` | *(follows `ui.language`)* | What the desktop window is in — the operator is not necessarily in any of the servers. |
-| `web.bindAddress` | `127.0.0.1` | `0.0.0.0` to reach the panel from another device. See the warning above. |
-| `web.allowConfigEdit` | `false` | Lets the web panel write `config.txt`. Off unless you want it. |
-| `updates.autoUpdate` | `false` | Self-update to new releases while idle. |
+| `-Dmargo.gain=0.5` | `0.5` | 整體音量倍率。`0.5` 是原版音量的一半，`1` 是原版音量，數字越小越小聲。 |
+| `-Dmargo.autocompleteSearch=true` | 關閉 | 恢復原版「打字時跳出 YouTube 搜尋建議」。家用網路夠快可以打開。 |
 
-Commands are discoverable from inside Discord with `/help` — it lists everything by
-category and marks what your roles do not let you run.
+`/volume` 是在這個整體音量之上再調整，適合臨時調大調小；`-Dmargo.gain` 適合一次設定好整體的基準。
 
 ---
 
-## Beta caveat
+## YouTube 播不了怎麼辦
 
-`youtube-source`'s published releases currently cannot play a large share of
-videos, so this build pins an unreleased snapshot that can. That is why the
-version carries `-beta`.
+### 症狀
 
-The pinned build is verified on every CI run against real playback, and the
-pin is dropped as soon as an upstream release passes the same check.
+點 YouTube 的歌時出現「**Sign in to confirm you're not a bot**」、一直載入失敗，或只有部分影片能播。這代表 **YouTube 擋了你主機的 IP**，雲端主機（機房 IP）特別常見。
 
----
+### 解法一：用家裡的電腦跑
 
-## Why this project exists
+家用網路幾乎不會被擋，最簡單。
 
-Three things I wanted that no single existing bot gave me at once:
+### 解法二：住宅代理（雲端主機適用）
 
-| | |
-|---|---|
-| **A playback core that just works** | JMusicBot embeds Lavaplayer directly — no separate Lavalink server to run or babysit. |
-| **An interface worth looking at** | Vocard's data-driven controller panel, template-driven embeds, and 12-language support set the bar for how a music bot should *feel*. |
-| **YouTube extraction that doesn't rot** | `youtube-source` gets patched constantly because Google keeps changing the rules. Pinning it to a version means the bot breaks every few weeks. This project tracks it automatically. |
+讓瑪格連 YouTube 時透過「住宅代理」，看起來就像一般家用網路。住宅代理要付費，通常依流量計費，**一小時音樂大約用掉 60～70MB**。
 
-## What it does
+在 `config.txt` 找到這兩個區段修改：
 
-- **Vocard-style controller panel** — data-driven button layout, multi-state buttons, template-rendered embeds
-- **Per-guild customizable layouts** — edited with `/controller`, not just a global config file
-- **12 languages** — DE, EN, ES, FR, JA, KO, PL, RU, UA, VN, ZH-CN, ZH-TW, set per server *and* per user
-- **A desktop window** — live status, console, per-guild playback diagnostics, system health, and config editing
-- **A web panel** — the same eight views in a browser, with playback control
-- **Daily automated `youtube-source` updates** — CI bumps, smoke-tests against real playback, and publishes only if the new version genuinely works
-- **Self-updating bot** — detects new releases, verifies, and restarts while idle
-
----
-
-## Translations
-
-NextVoiceCord ships 12 languages: DE, EN, ES, FR, JA, KO, PL, RU, UA, VN, ZH-CN, ZH-TW.
-
-**Only English is verified.** Every other translation is machine-generated and has not been
-checked by a native speaker. They are complete and they read fluently — which is exactly the
-problem, because that is indistinguishable from being correct. Expect unnatural phrasing,
-wrong grammatical gender, and mistranslated technical terms.
-
-The bot says so too: it logs which languages are unreviewed at startup, and each file carries
-`_meta.reviewed: false`. Nothing claims to be verified until a person verifies it.
-
-**Corrections are very welcome.** Fixing even a handful of strings in a language you speak is
-genuinely useful. Translation files live in [`src/main/resources/langs/`](src/main/resources/langs/)
-and are plain nested JSON:
-
-```json
-"player": {
-  "skipped": "Skipped!",
-  "volumeChanged": "Volume changed from `{0}` to `{1}`"
+```hocon
+proxy {
+  host = "代理商給你的主機"
+  port = 代理商給你的埠號
+  username = "代理帳號"
+  password = "代理密碼"
+  lavaplayer = true
+  jda = false
+  github = false
+}
+```
+```hocon
+performance {
+  frameBufferMs = 5000
 }
 ```
 
-Three rules, all enforced by CI (`python3 scripts/validate-langs.py`):
+- `lavaplayer = true` 是讓播放音樂的連線走代理。這正是瑪格版修好的地方：原版這裡設了也不會套到 YouTube。
+- `frameBufferMs = 5000` 是先緩衝 5 秒的音樂，代理比較慢時才不會斷斷續續。
+- 代理節點選**離主機近、速度快**的國家，例如主機在德國就選德國節點。距離太遠（例如歐洲主機配台灣節點）可能慢到斷音、指令逾時。
+- **怎麼確認代理有生效**：故意把密碼改錯再重開瑪格，YouTube 應該要播不了；改回正確密碼就能播，代表代理真的有在用。
 
-1. **Keep every `{0}` `{1}` placeholder.** Reorder them freely — word order differs between
-   languages — but the same set must appear, or the message renders a literal `{1}`.
-2. **Keep `**` and `` ` `` counts matching English.** An unclosed pair swallows the rest of
-   the message in Discord.
-3. **Leave command names, config paths and enum values alone.** `/settc`, `` `linear` `` and
-   `playback.maxHistorySize` are things people type or machines parse; translating them
-   breaks the instruction they appear in.
+### 解法三：poToken 或 OAuth
 
-You do not have to translate a whole file. Fallback is per key, so an untranslated string
-shows in English while everything around it stays in your language. Once a language has been
-read through by someone who speaks it, set `_meta.reviewed: true`.
+`config.txt` 的 `playback.youtube` 區段可以填 `poToken`／`visitorData`，或把 `useOAuth` 設成 `true` 用 Google 帳號登入。做法請參考 [youtube-source 的說明](https://github.com/lavalink-devs/youtube-source#using-a-potoken)。
+
+> 用 OAuth 時建議開一個**新的 Google 帳號**，不要用你的主要帳號，避免被 YouTube 停權時連累。
 
 ---
 
-## Attribution
+## 自己從原始碼建置（進階）
 
-This project stands on two pieces of other people's work. Please go star them.
+需要 **JDK 25** 和 **Maven**：
 
-### JMusicBot — the foundation
+```bash
+git clone https://github.com/<你的帳號>/margo-music-bot.git
+cd margo-music-bot
+mvn -DskipTests package
+```
 
-NextVoiceCord is a **derivative work** of
-[jagrosh/MusicBot](https://github.com/jagrosh/MusicBot), by way of the
-[arif-banai/MusicBot](https://github.com/arif-banai/MusicBot) fork.
-Essentially all playback, audio, queue, and command infrastructure originates there.
+建置好的檔案在 `target/NextVoiceCord-<版本>-All.jar`，改名成 `NextVoiceCord.jar` 就能用。
 
-- Copyright 2016–2017 John Grosh (jagrosh)
-- Copyright Arif Banai (arif-banai)
-- Licensed under the **Apache License 2.0**
+YouTube 改版導致播不了時，可以換成更新的 `youtube-source` 快照版本再建置（版本號是 [youtube-source](https://github.com/lavalink-devs/youtube-source/commits/main) 的 commit 編號加上 `-SNAPSHOT`）：
 
-NextVoiceCord is **not** affiliated with, endorsed by, or an official release of
-JMusicBot. Per Apache 2.0 §6, no trademark rights are granted or claimed — hence
-the distinct name.
+```bash
+mvn -DskipTests -Dyoutube-source.version=<commit編號>-SNAPSHOT package
+```
 
-### Vocard — the interface and translations
-
-The controller panel design, placeholder template system, and i18n architecture
-are **reimplemented in Java**, inspired by
-[ChocoMeow/Vocard](https://github.com/ChocoMeow/Vocard).
-
-The **translation files** under `src/main/resources/langs/` are **derived
-directly from Vocard's** `langs/` directory.
-
-- Copyright (c) 2023 Choco
-- Licensed under the **MIT License**
-
-See [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) for full license texts.
+Releases 裡的 jar 用的是 `e41dd95f8bd134b51e75080fb28cc805fecb431a-SNAPSHOT`。
 
 ---
 
-## Support this project
+## 授權與致謝
 
-NextVoiceCord is free and self-hosted; there is no paid tier and nothing is gated.
-If it saves you the trouble of running Lavalink, you can buy me a coffee:
+- 本專案採用 **Apache License 2.0**，詳見 [LICENSE](LICENSE) 與 [NOTICE](NOTICE)。
+- 原作：[NextVoiceCord](https://github.com/xx445469/NextVoiceCord)（xx445469），原始說明見 [README.upstream.md](README.upstream.md)、[README.zh-TW.md](README.zh-TW.md)。
+- 播放核心來自 [JMusicBot](https://github.com/jagrosh/MusicBot)（jagrosh），經由 [arif-banai/MusicBot](https://github.com/arif-banai/MusicBot) 分支而來。
+- 介面設計與翻譯參考 [Vocard](https://github.com/ChocoMeow/Vocard)（ChocoMeow）。
+- 瑪格版的修改：見上方[瑪格和原版有什麼不同](#瑪格和原版有什麼不同)，程式碼中標有「瑪格本機修改」。
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-adantw-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/adantw)
-
-GitHub Sponsors is being set up; the Sponsor button will appear at the top of this
-repository once it is live.
-
-Contributions are worth more than money, and the most useful one is a translation
-review — see [Translations](#translations) above. Eleven of the twelve languages
-have never been read by someone who speaks them.
-
----
-
-## License
-
-NextVoiceCord is licensed under the **Apache License 2.0** — the same license as
-the JMusicBot code it derives from. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
-
-Files carrying an existing copyright header retain it. Modified files are marked
-as such, per Apache 2.0 §4(b).
+瑪格不是 NextVoiceCord、JMusicBot 或 Vocard 的官方版本，也沒有受到他們背書。覺得好用的話，請去幫原作者的專案按顆星星 ⭐

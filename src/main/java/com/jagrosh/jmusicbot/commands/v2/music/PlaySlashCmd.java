@@ -1,3 +1,7 @@
+/*
+ * Modified by the margo-music-bot project (2026): YouTube search in /play
+ * autocomplete is disabled unless -Dmargo.autocompleteSearch=true is set.
+ */
 package com.jagrosh.jmusicbot.commands.v2.music;
 
 import com.jagrosh.jdautilities.command.SlashCommandEvent;
@@ -38,6 +42,8 @@ public class PlaySlashCmd extends MusicSlashCommand
         this.lavalinkStageOneSupported = true; // play-from-URL/search and resume (no "query" option)
     }
 
+    private static final boolean MARGO_AUTOCOMPLETE_SEARCH = Boolean.getBoolean("margo.autocompleteSearch");
+
     @Override
     public void doCommand(SlashCommandEvent event)
     {
@@ -68,6 +74,22 @@ public class PlaySlashCmd extends MusicSlashCommand
         if(isUrlOrPath(input))
         {
             event.replyChoices(new Command.Choice(input, input)).queue();
+            return;
+        }
+
+        // 瑪格本機修改：打字時不去搜尋 YouTube。走代理搜尋常超過 Discord 規定的 3 秒（出現「應用程式沒有回應」），
+        // 而且同一伺服器的載入會排隊，打字時的搜尋會拖慢真正的 /play，也浪費代理流量。
+        // 要恢復原本行為：JVM 參數加 -Dmargo.autocompleteSearch=true。
+        if (!MARGO_AUTOCOMPLETE_SEARCH)
+        {
+            if (input.length() <= 100)
+            {
+                event.replyChoices(new Command.Choice(truncateTitle("🔍 " + input), input)).queue();
+            }
+            else
+            {
+                event.replyChoices().queue();
+            }
             return;
         }
 
