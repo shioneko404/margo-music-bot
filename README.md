@@ -1,6 +1,6 @@
 # 🎵 瑪格 Margo — 自己架一隻 Discord 音樂機器人
 
-瑪格是「魔女機器人」系列裡負責放音樂的那一位：在語音頻道播 YouTube、Spotify、SoundCloud，有點歌、排隊、投票跳過、DJ 身分組這些功能，全中文介面。
+瑪格是[「魔女機器人」系列](https://github.com/shioneko404/witch-bots)裡負責放音樂的那一位：在語音頻道播 YouTube、Spotify、SoundCloud，有點歌、排隊、投票跳過、DJ 身分組這些功能，全中文介面。
 
 這個專案是 [NextVoiceCord](https://github.com/xx445469/NextVoiceCord) 的修改版。照著下面的教學一步一步做，你也能在自己的伺服器養一隻瑪格。
 
