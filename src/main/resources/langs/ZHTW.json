@@ -1312,6 +1312,10 @@
     "clearchannel": {
       "description": "清除以 /settc 設定的指令頻道中所有訊息（僅限擁有者）",
       "name": "清除頻道"
+    },
+    "home": {
+      "name": "掛機頻道",
+      "description": "設定瑪格平常待著的語音頻道（不填就取消）"
     }
   },
   "lavalink": {
@@ -1333,5 +1337,11 @@
     "summaryFailedSuffix": "\n有 {0} 首曲目在 YouTube 上找不到比對結果，已略過。",
     "summaryCappedSuffix": "\nSpotify 顯示總共有 {0} 首曲目，僅檢查了前 {1} 首。",
     "notConfigured": "這是一個 Spotify 連結，但此機器人尚未設定 Spotify 支援。請讓擁有者在設定中設定 `spotify.clientId` 和 `spotify.clientSecret` 以啟用它。"
+  },
+  "margo": {
+    "home": {
+      "set": "瑪格會掛在 {0}。沒歌也不會離開；不在語音頻道時，會自己回到這裡。",
+      "cleared": "已取消掛機頻道。"
+    }
   }
 }

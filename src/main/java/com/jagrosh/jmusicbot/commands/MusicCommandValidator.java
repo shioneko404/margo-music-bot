@@ -99,6 +99,11 @@ public final class MusicCommandValidator
                 current = settings.getVoiceChannel(guild);
 
             GuildVoiceState userState = member.getVoiceState();
+            // 瑪格本機修改：瑪格閒著（沒在播歌，或她的頻道裡沒人在聽）時，跟著點歌的人換到他的語音頻道。
+            boolean follow = com.jagrosh.jmusicbot.margo.MargoHome.shouldFollow(
+                    guild, userState, settings.getVoiceChannel(guild), jda);
+            if (follow)
+                current = userState.getChannel();
             if (userState.getChannel() == null || userState.isDeafened() ||
                     (current != null && !userState.getChannel().equals(current)))
             {
@@ -115,7 +120,7 @@ public final class MusicCommandValidator
             }
 
             // Connect to voice channel if needed
-            if (guild.getSelfMember().getVoiceState().getChannel() == null)
+            if (guild.getSelfMember().getVoiceState().getChannel() == null || follow)
             {
                 try
                 {

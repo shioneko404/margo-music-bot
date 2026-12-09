@@ -1312,6 +1312,10 @@
     "clearchannel": {
       "description": "清除以 /settc 设置的指令频道中所有消息（仅限所有者）",
       "name": "清除频道"
+    },
+    "home": {
+      "name": "挂机频道",
+      "description": "设置玛格平常待着的语音频道（不填就取消）"
     }
   },
   "lavalink": {
@@ -1333,5 +1337,11 @@
     "summaryFailedSuffix": "\n有 {0} 首曲目在 YouTube 上未找到匹配，已跳过。",
     "summaryCappedSuffix": "\nSpotify 显示总共有 {0} 首曲目，仅检查了前 {1} 首。",
     "notConfigured": "这是一个 Spotify 链接，但此机器人尚未配置 Spotify 支持。请让所有者在配置中设置 `spotify.clientId` 和 `spotify.clientSecret` 以启用它。"
+  },
+  "margo": {
+    "home": {
+      "set": "玛格会挂在 {0}。没歌也不会离开；不在语音频道时，会自己回到这里。",
+      "cleared": "已取消挂机频道。"
+    }
   }
 }

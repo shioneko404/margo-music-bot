@@ -1332,6 +1332,16 @@
     "clearchannel": {
       "name": "clearchannel",
       "description": "clears all messages in the command channel set with /settc (owner only)"
+    },
+    "home": {
+      "name": "home",
+      "description": "sets a voice channel the bot returns to and stays in (leave empty to clear)"
+    }
+  },
+  "margo": {
+    "home": {
+      "set": "I'll stay in {0}. Whenever I'm not in a voice channel, I'll come back here.",
+      "cleared": "Home voice channel cleared."
     }
   }
 }

@@ -119,6 +119,17 @@ public final class InteractionGuards {
         AudioChannel userChannel = member.getVoiceState().getChannel();
 
         if (botChannel != null) {
+            // 瑪格本機修改：瑪格閒著時，跟著按按鈕的人換到他的語音頻道。
+            if (!userChannel.equals(botChannel)
+                    && com.jagrosh.jmusicbot.margo.MargoHome.shouldFollow(guild, member.getVoiceState(), null, event.getJDA())) {
+                try {
+                    guild.getAudioManager().openAudioConnection(userChannel);
+                    return true;
+                } catch (PermissionException ex) {
+                    event.reply(bot.msg(guild, "common.errors.cannotConnectVoice", userChannel.getName())).setEphemeral(true).queue();
+                    return false;
+                }
+            }
             if (!userChannel.equals(botChannel)) {
                 event.reply(bot.msg(guild, "common.errors.sameVoiceChannel")).setEphemeral(true).queue();
                 return false;

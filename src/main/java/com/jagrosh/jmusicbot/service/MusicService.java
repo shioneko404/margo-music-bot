@@ -681,7 +681,9 @@ public class MusicService
 
         AudioHandler handler = getHandler(guild);
         handler.stopAndClearQueuePreserveHistory();
-        guild.getAudioManager().closeAudioConnection();
+        // 瑪格本機修改：stayInChannel = true 時，停止播放後留在語音頻道。
+        if (!bot.getConfig().getStay())
+            guild.getAudioManager().closeAudioConnection();
         output.editNoMusic(handler);
     }
 
@@ -704,7 +706,9 @@ public class MusicService
 
         AudioHandler handler = getHandler(guild);
         handler.stopAndClearQueuePreserveHistory();
-        guild.getAudioManager().closeAudioConnection();
+        // 瑪格本機修改：stayInChannel = true 時，停止播放後留在語音頻道。
+        if (!bot.getConfig().getStay())
+            guild.getAudioManager().closeAudioConnection();
 
         LOG.debug("Audio connection closed: guild={}", guild.getId());
     }

@@ -64,7 +64,9 @@ public class AloneInVoiceHandler
             }
 
             ((AudioHandler) guild.getAudioManager().getSendingHandler()).stopAndClear();
-            guild.getAudioManager().closeAudioConnection();
+            // 瑪格本機修改：stayInChannel = true 時只停歌、清空佇列（不對著空頻道播歌浪費流量），但不離開語音頻道。
+            if(!bot.getConfig().getStay())
+                guild.getAudioManager().closeAudioConnection();
 
             toRemove.add(entrySet.getKey());
         }

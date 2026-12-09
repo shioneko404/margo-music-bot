@@ -107,6 +107,7 @@ public class Bot
         this.nowplaying.init();
         this.aloneInVoiceHandler = new AloneInVoiceHandler(this);
         this.aloneInVoiceHandler.init();
+        com.jagrosh.jmusicbot.margo.MargoHome.start(this); // 瑪格本機修改：掛機頻道
         this.musicService = new MusicService(this);
         this.searchService = new SearchService(this);
         // Config load already normalizes an empty node list back to "lavaplayer" (BotConfig),
