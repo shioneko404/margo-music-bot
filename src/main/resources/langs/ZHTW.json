@@ -1316,6 +1316,10 @@
     "home": {
       "name": "掛機頻道",
       "description": "設定瑪格平常待著的語音頻道（不填就取消）"
+    },
+    "download": {
+      "name": "下載",
+      "description": "把一首歌下載成 MP3（YouTube、Bilibili、Spotify 單曲，或打關鍵字搜尋）"
     }
   },
   "lavalink": {
@@ -1342,6 +1346,32 @@
     "home": {
       "set": "瑪格會掛在 {0}。沒歌也不會離開；不在語音頻道時，會自己回到這裡。",
       "cleared": "已取消掛機頻道。"
+    },
+    "download": {
+      "done": "**{0}**（{1}，來源：{2}）",
+      "cooldown": "你剛下載過，{0} 秒後再試。",
+      "busy": "瑪格已經在下載 {0} 首了，等一下再試。",
+      "unsupported": "只能下載 YouTube、Bilibili、Spotify 的歌，或直接打關鍵字從 YouTube 搜尋。",
+      "spotifyOnlyTracks": "Spotify 只能下載單曲，專輯、歌單和藝人請改貼單曲連結。",
+      "spotifyNotConfigured": "這隻機器人還沒設定 Spotify（config.txt 的 spotify.clientId、clientSecret），查不了 Spotify 連結。",
+      "notFound": "找不到這首歌。",
+      "live": "直播和還沒開始的首播不能下載。",
+      "tooLong": "這首長 {0}，超過這個伺服器的附件上限 {1} MB（大約只能放 {2} 以內的歌）。",
+      "tooBig": "轉好的 MP3 有 {0} MB，超過這個伺服器的附件上限 {1} MB。",
+      "unavailable": "這部影片不能下載（可能已刪除、設為私人、有年齡或地區限制）。",
+      "blocked": "YouTube 現在擋住這台主機，沒辦法下載。",
+      "proxyError": "連不上代理伺服器，請主人檢查 config.txt 的 proxy 設定。",
+      "notInstalled": "主機沒有安裝 yt-dlp，沒辦法下載。",
+      "ffmpegMissing": "主機沒有安裝 ffmpeg，沒辦法轉成 MP3。",
+      "timeout": "下載太久了（超過 3 分鐘），已經取消。",
+      "failed": "下載失敗了，等一下再試試看。",
+      "uploadFailed": "MP3 轉好了，但傳不上 Discord。",
+      "source": {
+        "youtube": "YouTube",
+        "search": "YouTube 搜尋",
+        "spotify": "Spotify → YouTube",
+        "bilibili": "Bilibili"
+      }
     }
   }
 }

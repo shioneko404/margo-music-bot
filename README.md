@@ -35,6 +35,7 @@
 | **較新的 YouTube 擷取模組** | Releases（發行版本）裡的 jar 換成實測可以播放的 `youtube-source` 快照版本。 |
 | **掛機頻道 `/home`** | 管理員可以指定瑪格平常待的語音頻道（中文介面是 `/掛機頻道`）。她不在語音頻道時（被中斷連線、主機重開），大約 15 秒內會自己回去。不選頻道就是取消。設定存在 `margo-home.json`。 |
 | **閒著時會跟過去** | 瑪格閒著（沒在播歌，或她那邊沒人在聽）時，在別的語音頻道點歌，她會跟過去；原版會叫你先到她的頻道。 |
+| **下載成 MP3 `/download`** | 貼 YouTube、Bilibili 或 Spotify 單曲連結（或直接打關鍵字），瑪格會把歌轉成 MP3 傳到頻道裡（中文介面是 `/下載`）。超過伺服器附件上限的歌會直接拒絕。需要另外安裝 yt-dlp 和 ffmpeg，見 [下載音樂](#下載音樂download)。 |
 | **留在頻道時不會被踢出去** | 設定 `voice.stayInChannel = true` 時，`/stop` 和「只剩瑪格一個人」也只會停歌、清空清單，人會留在語音頻道（原版這兩種情況還是會離開）。 |
 
 改過的地方在程式碼裡都標有「瑪格本機修改」註解。
@@ -208,6 +209,12 @@ pm2 startup        # 照它印出來的那行指令再執行一次
 | `/remove 編號` | 移除自己點的歌 |
 | `/seek 時間` | 跳到指定時間 |
 
+**所有人都能用（不用進語音頻道）**
+
+| 指令 | 作用 |
+|---|---|
+| `/download 網址或關鍵字` | 把一首歌下載成 MP3 傳到頻道（中文介面是 `/下載`），見 [下載音樂](#下載音樂download) |
+
 **DJ 指令（需要 DJ 身分組或「管理伺服器」權限）**
 
 | 指令 | 作用 |
@@ -233,6 +240,51 @@ pm2 startup        # 照它印出來的那行指令再執行一次
 
 ---
 
+## 下載音樂（/download）
+
+`/download`（中文介面是 `/下載`）會把一首歌轉成 192kbps 的 MP3，直接當附件傳到頻道。
+
+| 可以貼什麼 | 說明 |
+|---|---|
+| YouTube 網址 | `youtube.com`、`youtu.be`、`music.youtube.com` 的單一影片 |
+| Bilibili 網址 | `bilibili.com/video/...`、`b23.tv` 短網址，或直接貼 BV 號 |
+| Spotify 單曲 | 用 Spotify 查出「歌手 - 歌名」，再到 YouTube 搜尋第一個結果下載（Spotify 本身不能下載）。需要先設定 `config.txt` 的 `spotify.clientId`、`clientSecret`。專輯、歌單、藝人不接受 |
+| 關鍵字 | 直接下載 YouTube 搜尋的第一個結果 |
+
+- **長度上限看伺服器的附件上限**：沒加成（boost）或 1 級是 10 MB，大約 7 分鐘以內的歌；2 級 50 MB；3 級 100 MB。超過就直接拒絕，不會降音質。直播也不能下載。
+- **每個人 60 秒只能下載一首，整台主機同時最多下載 2 首**（可以用下面的啟動參數調整）。下載失敗不會算冷卻。
+- **有設定住宅代理的話**，YouTube 和 Spotify（實際是從 YouTube 下載）的下載也會走代理，一首大約用掉 4～8 MB 流量，跟播歌共用；Bilibili 一律直連，不吃代理流量。
+- **版權**：YouTube 等網站的服務條款大多不允許下載內容。請只下載你有權利使用的音樂；下載的內容由架設和使用瑪格的人自行負責。
+
+### 要先安裝 yt-dlp 和 ffmpeg
+
+瑪格是叫外部的 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 下載、[ffmpeg](https://ffmpeg.org/) 轉成 MP3。沒裝的話，`/download` 會回「主機沒有安裝 yt-dlp」，其他功能照常。YouTube 還需要一個 JavaScript 執行環境（Deno 或 Node.js 其中一個）來解影片的簽章。
+
+- **Windows**：開「終端機」（Terminal）或「PowerShell」，依序執行：
+  ```powershell
+  winget install yt-dlp.yt-dlp
+  winget install Gyan.FFmpeg
+  winget install DenoLand.Deno
+  ```
+  裝完**關掉終端機再重開**，然後重新啟動瑪格（`start-margo.bat`），新裝的程式才找得到。
+- **Mac**（需要 [Homebrew](https://brew.sh/)）：
+  ```bash
+  brew install yt-dlp ffmpeg deno
+  ```
+- **Linux（Ubuntu / Debian）**：ffmpeg 用 apt 裝；yt-dlp 不要用 apt 的版本（太舊，YouTube 常常抓不到），改用 [uv](https://docs.astral.sh/uv/) 或 pipx 裝最新版：
+  ```bash
+  sudo apt install ffmpeg nodejs
+  uv tool install "yt-dlp[default]"   # 或 pipx install "yt-dlp[default]"
+  ```
+
+裝好後在終端機輸入 `yt-dlp --version` 和 `ffmpeg -version`，有出現版本號就可以了。
+
+**用 pm2、systemd 之類跑瑪格時**，它們的 PATH 可能不含 `~/.local/bin`，瑪格會找不到 yt-dlp。這時在啟動參數加上完整路徑，例如 `-Dmargo.ytdlp=/home/你的帳號/.local/bin/yt-dlp`。
+
+yt-dlp 要常常更新，YouTube 改版後舊版常常抓不到。更新方式：Windows `winget upgrade yt-dlp.yt-dlp`、Mac `brew upgrade yt-dlp`、Linux `uv tool upgrade yt-dlp`。
+
+---
+
 ## 調整音量和其他設定
 
 這些是瑪格版才有的啟動參數，加在 `java` 和 `-jar` 中間（Windows 改 `start-margo.bat`、Linux 改 `start-margo.sh` 或 pm2 指令）：
@@ -241,6 +293,10 @@ pm2 startup        # 照它印出來的那行指令再執行一次
 |---|---|---|
 | `-Dmargo.gain=0.13` | `0.13` | 整體音量倍率。`0.13` 約是原版音量的 13%，`0.5` 是一半，`1` 是原版音量；數字越小越小聲。 |
 | `-Dmargo.autocompleteSearch=true` | 關閉 | 恢復原版「打字時跳出 YouTube 搜尋建議」。家用網路夠快可以打開。 |
+| `-Dmargo.ytdlp=路徑` | `yt-dlp` | `/download` 用的 yt-dlp 位置。在 PATH 裡就不用設。 |
+| `-Dmargo.ffmpeg=路徑` | 自動找 | ffmpeg 的位置（檔案或資料夾）。在 PATH 裡就不用設。 |
+| `-Dmargo.downloadCooldown=60` | `60` | `/download` 每個人的冷卻秒數。 |
+| `-Dmargo.downloadSlots=2` | `2` | 整台主機同時最多下載幾首。 |
 
 `/volume` 是在這個整體音量之上再調整，適合臨時調大調小；`-Dmargo.gain` 適合一次設定好整體的基準。
 

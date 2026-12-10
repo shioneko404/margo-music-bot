@@ -1316,6 +1316,10 @@
     "home": {
       "name": "挂机频道",
       "description": "设置玛格平常待着的语音频道（不填就取消）"
+    },
+    "download": {
+      "name": "下载",
+      "description": "把一首歌下载成 MP3（YouTube、Bilibili、Spotify 单曲，或输入关键字搜索）"
     }
   },
   "lavalink": {
@@ -1342,6 +1346,32 @@
     "home": {
       "set": "玛格会挂在 {0}。没歌也不会离开；不在语音频道时，会自己回到这里。",
       "cleared": "已取消挂机频道。"
+    },
+    "download": {
+      "done": "**{0}**（{1}，来源：{2}）",
+      "cooldown": "你刚下载过，{0} 秒后再试。",
+      "busy": "玛格已经在下载 {0} 首了，等一下再试。",
+      "unsupported": "只能下载 YouTube、Bilibili、Spotify 的歌，或直接输入关键字从 YouTube 搜索。",
+      "spotifyOnlyTracks": "Spotify 只能下载单曲，专辑、歌单和艺人请改贴单曲链接。",
+      "spotifyNotConfigured": "这个机器人还没设置 Spotify（config.txt 的 spotify.clientId、clientSecret），查不了 Spotify 链接。",
+      "notFound": "找不到这首歌。",
+      "live": "直播和还没开始的首播不能下载。",
+      "tooLong": "这首长 {0}，超过这个服务器的附件上限 {1} MB（大约只能放 {2} 以内的歌）。",
+      "tooBig": "转好的 MP3 有 {0} MB，超过这个服务器的附件上限 {1} MB。",
+      "unavailable": "这个视频不能下载（可能已删除、设为私人、有年龄或地区限制）。",
+      "blocked": "YouTube 现在拦住了这台主机，没办法下载。",
+      "proxyError": "连不上代理服务器，请主人检查 config.txt 的 proxy 设置。",
+      "notInstalled": "主机没有安装 yt-dlp，没办法下载。",
+      "ffmpegMissing": "主机没有安装 ffmpeg，没办法转成 MP3。",
+      "timeout": "下载太久了（超过 3 分钟），已经取消。",
+      "failed": "下载失败了，等一下再试试看。",
+      "uploadFailed": "MP3 转好了，但传不上 Discord。",
+      "source": {
+        "youtube": "YouTube",
+        "search": "YouTube 搜索",
+        "spotify": "Spotify → YouTube",
+        "bilibili": "Bilibili"
+      }
     }
   }
 }

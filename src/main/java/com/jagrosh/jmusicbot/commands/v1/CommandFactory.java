@@ -117,6 +117,7 @@ public class CommandFactory {
             ).addSlashCommands(
                     // General
                     new HelpSlashCmd(bot),
+                    new com.jagrosh.jmusicbot.commands.v2.general.DownloadSlashCmd(bot), // 瑪格本機修改：下載成 MP3
 
                     // Music commands
                     new NowPlayingSlashCmd(bot),

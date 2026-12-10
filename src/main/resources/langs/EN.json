@@ -1336,12 +1336,42 @@
     "home": {
       "name": "home",
       "description": "sets a voice channel the bot returns to and stays in (leave empty to clear)"
+    },
+    "download": {
+      "name": "download",
+      "description": "downloads a song as an MP3 file (YouTube, Bilibili, or a Spotify track)"
     }
   },
   "margo": {
     "home": {
       "set": "I'll stay in {0}. Whenever I'm not in a voice channel, I'll come back here.",
       "cleared": "Home voice channel cleared."
+    },
+    "download": {
+      "done": "**{0}** ({1}, from {2})",
+      "cooldown": "You just downloaded something. Try again in {0} seconds.",
+      "busy": "I'm already downloading {0} songs. Try again in a moment.",
+      "unsupported": "I can only download from YouTube, Bilibili or Spotify, or you can type keywords to search YouTube.",
+      "spotifyOnlyTracks": "Spotify links have to be a single track, not an album, playlist or artist.",
+      "spotifyNotConfigured": "Spotify isn't set up on this bot (spotify.clientId / clientSecret in config.txt), so I can't look up Spotify links.",
+      "notFound": "I couldn't find that song.",
+      "live": "Live streams and upcoming premieres can't be downloaded.",
+      "tooLong": "That song is {0} long, which won't fit in this server's {1} MB upload limit (up to about {2}).",
+      "tooBig": "The MP3 came out at {0} MB, over this server's {1} MB upload limit.",
+      "unavailable": "That video can't be downloaded (it may be deleted, private, age-restricted or region-locked).",
+      "blocked": "YouTube is blocking this host right now, so I can't download from it.",
+      "proxyError": "I couldn't connect to the proxy. The owner should check the proxy section of config.txt.",
+      "notInstalled": "yt-dlp isn't installed on the host, so downloads don't work.",
+      "ffmpegMissing": "ffmpeg isn't installed on the host, so I can't convert to MP3.",
+      "timeout": "The download took too long (over 3 minutes) and was cancelled.",
+      "failed": "The download failed. Please try again later.",
+      "uploadFailed": "The MP3 is ready, but Discord wouldn't accept the upload.",
+      "source": {
+        "youtube": "YouTube",
+        "search": "YouTube search",
+        "spotify": "Spotify → YouTube",
+        "bilibili": "Bilibili"
+      }
     }
   }
 }
