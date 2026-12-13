@@ -57,7 +57,8 @@ public class DiscordService {
                         new SettingsInteractionListener(bot),
                         new UserSettingsInteractionListener(bot),
                         new ControllerEditorListener(bot),
-                        new VoiceStateListener(bot))
+                        new VoiceStateListener(bot),
+                        new com.jagrosh.jmusicbot.margo.MargoTtsListener(bot)) // 瑪格本機修改：朗讀
                 .setBulkDeleteSplittingEnabled(true)
                 .setAudioModuleConfig(
                         new AudioModuleConfig()

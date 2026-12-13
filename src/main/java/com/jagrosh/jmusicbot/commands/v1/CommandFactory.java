@@ -153,6 +153,7 @@ public class CommandFactory {
                     new SettcSlashCmd(bot),
                     new SetvcSlashCmd(bot),
                     new com.jagrosh.jmusicbot.commands.v2.admin.HomeSlashCmd(bot), // 瑪格本機修改：掛機頻道
+                    new com.jagrosh.jmusicbot.commands.v2.admin.TtsChannelSlashCmd(bot), // 瑪格本機修改：朗讀頻道
                     new SkipratioSlashCmd(bot),
                     new SettingsSlashCmd(bot),
                     // Owner commands

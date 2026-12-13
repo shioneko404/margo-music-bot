@@ -1317,6 +1317,10 @@
       "name": "掛機頻道",
       "description": "設定瑪格平常待著的語音頻道（不填就取消）"
     },
+    "ttschannel": {
+      "name": "朗讀頻道",
+      "description": "設定要朗讀的文字頻道（不填就取消）"
+    },
     "download": {
       "name": "下載",
       "description": "把一首歌下載成 MP3（YouTube、Bilibili、Spotify 單曲，或打關鍵字搜尋）"
@@ -1343,6 +1347,24 @@
     "notConfigured": "這是一個 Spotify 連結，但此機器人尚未設定 Spotify 支援。請讓擁有者在設定中設定 `spotify.clientId` 和 `spotify.clientSecret` 以啟用它。"
   },
   "margo": {
+    "tts": {
+      "set": "之後在 {0} 打字、而且人在語音頻道的話，瑪格會在那個語音頻道念出來（她在放歌時不念）。這個月已用 {1}／{2} 字。",
+      "cleared": "已取消朗讀頻道。",
+      "notConfigured": "還沒設定朗讀：請主人在 config.txt 填好 tts.googleApiKey（Google Cloud 文字轉語音的金鑰）。",
+      "unsupported": "朗讀只支援 playback.engine = \"lavaplayer\"。",
+      "mustBeText": "請選一個可以打字的頻道。",
+      "quotaReached": "這個月的朗讀已經用了 {0} 字（上限 {1} 字）。為了不超過 Google 的免費額度，先暫停朗讀，下個月 1 號會自動恢復。",
+      "keyError": "朗讀失敗：Google 回傳錯誤 {0}。請主人檢查 tts.googleApiKey，以及 Cloud Text-to-Speech API 有沒有啟用。",
+      "apiError": "朗讀失敗：Google 回傳錯誤 {0}，等一下再試。",
+      "said": "{0}說，{1}",
+      "words": {
+        "link": "連結",
+        "attachment": "附件",
+        "sticker": "貼圖",
+        "spoiler": "劇透",
+        "code": "程式碼"
+      }
+    },
     "home": {
       "set": "瑪格會掛在 {0}。沒歌也不會離開；不在語音頻道時，會自己回到這裡。",
       "cleared": "已取消掛機頻道。"

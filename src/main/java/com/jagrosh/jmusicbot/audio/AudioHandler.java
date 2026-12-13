@@ -494,6 +494,11 @@ public class AudioHandler extends AudioEventAdapter implements AudioSendHandler
     {
         long startNanos = System.nanoTime();
         lastFrame = audioPlayer.provide();
+        // 瑪格本機修改：朗讀。音樂沒有聲音時才送朗讀的聲音；音樂一出聲就取消還沒念完的朗讀。
+        if (lastFrame == null)
+            lastFrame = com.jagrosh.jmusicbot.margo.MargoTts.provide(guildId);
+        else
+            com.jagrosh.jmusicbot.margo.MargoTts.onMusicFrame(guildId);
         long latencyNanos = System.nanoTime() - startNanos;
         
         boolean frameAvailable = lastFrame != null;

@@ -1337,12 +1337,34 @@
       "name": "home",
       "description": "sets a voice channel the bot returns to and stays in (leave empty to clear)"
     },
+    "ttschannel": {
+      "name": "ttschannel",
+      "description": "sets a text channel whose messages are read aloud in voice (leave empty to clear)"
+    },
     "download": {
       "name": "download",
       "description": "downloads a song as an MP3 file (YouTube, Bilibili, or a Spotify track)"
     }
   },
   "margo": {
+    "tts": {
+      "set": "From now on, messages in {0} are read aloud in the sender's voice channel (not while music is playing). Used this month: {1} / {2} characters.",
+      "cleared": "Read-aloud channel cleared.",
+      "notConfigured": "Reading aloud isn't set up yet: the owner needs to fill in tts.googleApiKey (Google Cloud Text-to-Speech) in config.txt.",
+      "unsupported": "Reading aloud only works with playback.engine = \"lavaplayer\".",
+      "mustBeText": "Please pick a channel people can type in.",
+      "quotaReached": "Reading aloud has used {0} characters this month (limit {1}). To stay within Google's free tier it is paused until the 1st of next month.",
+      "keyError": "Reading aloud failed: Google returned error {0}. The owner should check tts.googleApiKey and that the Cloud Text-to-Speech API is enabled.",
+      "apiError": "Reading aloud failed: Google returned error {0}. Please try again later.",
+      "said": "{0} said: {1}",
+      "words": {
+        "link": "link",
+        "attachment": "attachment",
+        "sticker": "sticker",
+        "spoiler": "spoiler",
+        "code": "code block"
+      }
+    },
     "home": {
       "set": "I'll stay in {0}. Whenever I'm not in a voice channel, I'll come back here.",
       "cleared": "Home voice channel cleared."

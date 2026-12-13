@@ -36,6 +36,7 @@
 | **掛機頻道 `/home`** | 管理員可以指定瑪格平常待的語音頻道（中文介面是 `/掛機頻道`）。她不在語音頻道時（被中斷連線、主機重開），大約 15 秒內會自己回去。不選頻道就是取消。設定存在 `margo-home.json`。 |
 | **閒著時會跟過去** | 瑪格閒著（沒在播歌，或她那邊沒人在聽）時，在別的語音頻道點歌，她會跟過去；原版會叫你先到她的頻道。 |
 | **下載成 MP3 `/download`** | 貼 YouTube、Bilibili 或 Spotify 單曲連結（或直接打關鍵字），瑪格會把歌轉成 MP3 傳到頻道裡（中文介面是 `/下載`）。超過伺服器附件上限的歌會直接拒絕。需要另外安裝 yt-dlp 和 ffmpeg，見 [下載音樂](#下載音樂download)。 |
+| **朗讀頻道 `/ttschannel`** | 管理員指定一個文字頻道（中文介面是 `/朗讀頻道`），有人在那裡打字、而且人在語音頻道，瑪格就用 Google 的中文語音念出來；放歌時不念。需要 Google Cloud 的 API 金鑰，見 [朗讀頻道](#朗讀頻道ttschannel)。 |
 | **留在頻道時不會被踢出去** | 設定 `voice.stayInChannel = true` 時，`/stop` 和「只剩瑪格一個人」也只會停歌、清空清單，人會留在語音頻道（原版這兩種情況還是會離開）。 |
 
 改過的地方在程式碼裡都標有「瑪格本機修改」註解。
@@ -234,6 +235,7 @@ pm2 startup        # 照它印出來的那行指令再執行一次
 | `/setdj 身分組` | 指定 DJ 身分組（選 @everyone 就是所有人都能用 DJ 指令） |
 | `/settc`、`/setvc` | 限制只能在某個文字／語音頻道使用 |
 | `/home 語音頻道` | 設定瑪格平常待的語音頻道（掛機頻道）；不選頻道就是取消 |
+| `/ttschannel 文字頻道` | 設定朗讀頻道（中文介面是 `/朗讀頻道`），見 [朗讀頻道](#朗讀頻道ttschannel)；不選頻道就是取消 |
 | `/settings` | 查看所有設定 |
 
 完整清單在 Discord 輸入 `/help` 就看得到。
@@ -282,6 +284,56 @@ pm2 startup        # 照它印出來的那行指令再執行一次
 **用 pm2、systemd 之類跑瑪格時**，它們的 PATH 可能不含 `~/.local/bin`，瑪格會找不到 yt-dlp。這時在啟動參數加上完整路徑，例如 `-Dmargo.ytdlp=/home/你的帳號/.local/bin/yt-dlp`。
 
 yt-dlp 要常常更新，YouTube 改版後舊版常常抓不到。更新方式：Windows `winget upgrade yt-dlp.yt-dlp`、Mac `brew upgrade yt-dlp`、Linux `uv tool upgrade yt-dlp`。
+
+---
+
+## 朗讀頻道（/ttschannel）
+
+管理員用 `/ttschannel 文字頻道`（中文介面是 `/朗讀頻道`）指定一個頻道後：
+
+- 有人在那個頻道打字，**而且他人在語音頻道裡**，瑪格就會到他的語音頻道把訊息念出來。不選頻道就是取消。
+- **瑪格在放歌時不念**（有歌在播，或播放清單不是空的）。歌一開始播，還沒念完的也會停掉。
+- 瑪格閒著、但在別的語音頻道時，會換到說話的人那裡（跟點歌時「閒著會跟過去」一樣）。
+- 訊息一則一則排隊念。換人說話（或同一個人隔了兩分鐘）時，前面會加「某某說」。
+- 網址念「連結」、附件念「附件」、貼圖念「貼圖」、防雷文字念「劇透」、自訂表情只念名字；太長的訊息只念前 200 個字。
+- 只支援 `playback.engine = "lavaplayer"`（預設值）。
+
+聲音用 [Google Cloud Text-to-Speech](https://cloud.google.com/text-to-speech)。台灣中文的聲音有 WaveNet（`cmn-TW-Wavenet-A` 女聲、`-B`、`-C` 男聲）和比較機械的 Standard（`cmn-TW-Standard-A/B/C`）。**WaveNet 和 Standard 每個月合計 400 萬字免費**，超過每 100 萬字 4 美元（[官方價目表](https://cloud.google.com/text-to-speech/pricing)，空格和換行也算字數）。
+
+瑪格會把這個月送去 Google 的字數記在 `margo-tts-usage.json`，到 `tts.monthlyCharacterLimit`（預設 350 萬字）就暫停朗讀、在朗讀頻道說一聲，下個月 1 號（美國太平洋時間，跟 Google 帳單一樣）自動恢復。免費額度是**整個帳單帳戶**共用的：同一個帳單帳戶在別的地方也用 Text-to-Speech 的話，請把上限調低。
+
+### 設定 Google Cloud 金鑰
+
+需要一個 Google Cloud 專案，而且專案要**連結帳單帳戶**（就算只用免費額度，Google 也要求先設定帳單）。
+
+1. 打開 [Google Cloud 控制台](https://console.cloud.google.com/)，在最上面的專案選單選好要用的專案（沒有的話按「**新增專案**」（New Project）建一個）。
+2. **確認帳單**：左上選單 ☰ →「**帳單**」（Billing）。如果顯示專案沒有帳單帳戶，按「**連結帳單帳戶**」（Link a billing account）。
+3. **啟用 API**：打開 [Cloud Text-to-Speech API 的頁面](https://console.cloud.google.com/apis/library/texttospeech.googleapis.com)，確認上面選的是同一個專案，按「**啟用**」（Enable）。
+4. **建立 API 金鑰**：左上選單 ☰ →「**API 和服務**」（APIs & Services）→「**憑證**」（Credentials）→ 上方「**建立憑證**」（Create credentials）→「**API 金鑰**」（API key）。
+5. **限制金鑰只能用在文字轉語音**：在剛建立的金鑰按「**編輯 API 金鑰**」（Edit API key），「**API 限制**」（API restrictions）選「**限制金鑰**」（Restrict key），下拉選單只勾「**Cloud Text-to-Speech API**」，按「**儲存**」（Save）。這樣就算金鑰外流，也只能拿來轉語音。
+6. （建議）**設定預算提醒**：☰ →「**帳單**」（Billing）→「**預算與快訊**」（Budgets & alerts）→「**建立預算**」（Create budget），金額填 1 美元，超過時會寄信通知你。
+7. 打開瑪格的 `config.txt`，把金鑰貼到 `tts` 區段（也可以改用環境變數 `MARGO_TTS_GOOGLE_API_KEY`）：
+   ```hocon
+   tts {
+     googleApiKey = "貼上你的金鑰"
+     voice = "cmn-TW-Wavenet-A"
+     monthlyCharacterLimit = 3500000
+     volume = 40
+     maxLength = 200
+   }
+   ```
+   舊的 `config.txt` 沒有這個區段的話，用新版瑪格啟動一次就會自動加上（原本的檔案會備份成 `config.txt.bak`）。
+8. 重新啟動瑪格，在 Discord 輸入 `/ttschannel` 選一個頻道。沒填金鑰時，這個指令會回「還沒設定」。
+
+**金鑰是憑證**：不要貼到聊天室、不要上傳到 GitHub，也不要把 `config.txt` 傳給別人。
+
+| 設定 | 預設 | 說明 |
+|---|---|---|
+| `tts.googleApiKey` | 空的 | Google Cloud 的 API 金鑰。空的就是不開朗讀 |
+| `tts.voice` | `cmn-TW-Wavenet-A` | 聲音名稱，可以換成上面列的其他聲音 |
+| `tts.monthlyCharacterLimit` | `3500000` | 這個月用到幾個字就暫停。`0` 是不限制（超過免費額度會被收費） |
+| `tts.volume` | `40` | 朗讀音量（0-150，100 是原音量）。音樂整體已經調小，40 大約跟音樂差不多大聲 |
+| `tts.maxLength` | `200` | 一則訊息最多念幾個字 |
 
 ---
 

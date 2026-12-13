@@ -1317,6 +1317,10 @@
       "name": "挂机频道",
       "description": "设置玛格平常待着的语音频道（不填就取消）"
     },
+    "ttschannel": {
+      "name": "朗读频道",
+      "description": "设置要朗读的文字频道（不填就取消）"
+    },
     "download": {
       "name": "下载",
       "description": "把一首歌下载成 MP3（YouTube、Bilibili、Spotify 单曲，或输入关键字搜索）"
@@ -1343,6 +1347,24 @@
     "notConfigured": "这是一个 Spotify 链接，但此机器人尚未配置 Spotify 支持。请让所有者在配置中设置 `spotify.clientId` 和 `spotify.clientSecret` 以启用它。"
   },
   "margo": {
+    "tts": {
+      "set": "之后在 {0} 打字、而且人在语音频道的话，玛格会在那个语音频道念出来（她在放歌时不念）。这个月已用 {1}／{2} 字。",
+      "cleared": "已取消朗读频道。",
+      "notConfigured": "还没设置朗读：请主人在 config.txt 填好 tts.googleApiKey（Google Cloud 文字转语音的密钥）。",
+      "unsupported": "朗读只支持 playback.engine = \"lavaplayer\"。",
+      "mustBeText": "请选一个可以打字的频道。",
+      "quotaReached": "这个月的朗读已经用了 {0} 字（上限 {1} 字）。为了不超过 Google 的免费额度，先暂停朗读，下个月 1 号会自动恢复。",
+      "keyError": "朗读失败：Google 返回错误 {0}。请主人检查 tts.googleApiKey，以及 Cloud Text-to-Speech API 有没有启用。",
+      "apiError": "朗读失败：Google 返回错误 {0}，等一下再试。",
+      "said": "{0}说，{1}",
+      "words": {
+        "link": "链接",
+        "attachment": "附件",
+        "sticker": "贴图",
+        "spoiler": "剧透",
+        "code": "代码"
+      }
+    },
     "home": {
       "set": "玛格会挂在 {0}。没歌也不会离开；不在语音频道时，会自己回到这里。",
       "cleared": "已取消挂机频道。"

@@ -77,6 +77,10 @@ public class BotConfig {
     private String youtubePoToken, youtubeVisitorData;
     private java.util.List<String> youtubeClients;
     private String spotifyClientId, spotifyClientSecret;
+    // 瑪格本機修改：朗讀
+    private String ttsGoogleApiKey, ttsVoice;
+    private long ttsMonthlyLimit;
+    private int ttsVolume, ttsMaxLength;
     private boolean proxyLavaplayer, proxyJda, proxyGithub;
     private double skipratio;
     private Language defaultLanguage;
@@ -268,6 +272,15 @@ public class BotConfig {
         youtubeClients = YOUTUBE_CLIENTS.getStringList(config);
         spotifyClientId = SPOTIFY_CLIENT_ID.getString(config);
         spotifyClientSecret = SPOTIFY_CLIENT_SECRET.getString(config);
+        // 瑪格本機修改：朗讀。環境變數 MARGO_TTS_GOOGLE_API_KEY 有值時優先用它。
+        String ttsEnvKey = System.getenv("MARGO_TTS_GOOGLE_API_KEY");
+        ttsGoogleApiKey = ttsEnvKey != null && !ttsEnvKey.isBlank() ? ttsEnvKey.trim()
+                : TTS_GOOGLE_API_KEY.hasValue(config) ? TTS_GOOGLE_API_KEY.getString(config).trim() : "";
+        ttsVoice = TTS_VOICE.hasValue(config) && !TTS_VOICE.getString(config).isBlank()
+                ? TTS_VOICE.getString(config).trim() : "cmn-TW-Wavenet-A";
+        ttsMonthlyLimit = TTS_MONTHLY_LIMIT.hasValue(config) ? Math.max(0, TTS_MONTHLY_LIMIT.getLong(config)) : 3_500_000L;
+        ttsVolume = TTS_VOLUME.hasValue(config) ? Math.max(0, Math.min(150, TTS_VOLUME.getInt(config))) : 40;
+        ttsMaxLength = TTS_MAX_LENGTH.hasValue(config) ? Math.max(10, TTS_MAX_LENGTH.getInt(config)) : 200;
         proxyUsername = PROXY_USERNAME.getString(config);
         proxyPassword = PROXY_PASSWORD.getString(config);
         // An unrecognised code falls back to English with a warning rather than aborting
@@ -514,6 +527,31 @@ public class BotConfig {
     /** Spotify Web API client secret, or empty if Spotify link support is not configured. */
     public String getSpotifyClientSecret() {
         return spotifyClientSecret;
+    }
+
+    // 瑪格本機修改：朗讀（Google Cloud Text-to-Speech）
+    public String getTtsGoogleApiKey() {
+        return ttsGoogleApiKey;
+    }
+
+    public boolean hasTtsApiKey() {
+        return ttsGoogleApiKey != null && !ttsGoogleApiKey.isBlank();
+    }
+
+    public String getTtsVoice() {
+        return ttsVoice;
+    }
+
+    public long getTtsMonthlyLimit() {
+        return ttsMonthlyLimit;
+    }
+
+    public int getTtsVolume() {
+        return ttsVolume;
+    }
+
+    public int getTtsMaxLength() {
+        return ttsMaxLength;
     }
 
     /** Whether both Spotify credentials are set, enabling Spotify link support. */

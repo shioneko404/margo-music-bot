@@ -65,6 +65,12 @@ public enum ConfigOption {
     YOUTUBE_CLIENTS("playback.youtube.clients", ConfigType.STRING_LIST, false, "InnerTube clients to try, in order"),
     SPOTIFY_CLIENT_ID("spotify.clientId", ConfigType.STRING, false, "Spotify Web API client ID; blank disables Spotify link support"),
     SPOTIFY_CLIENT_SECRET("spotify.clientSecret", ConfigType.STRING, false, "Spotify Web API client secret; blank disables Spotify link support"),
+    // 瑪格本機修改：朗讀（Google Cloud Text-to-Speech）
+    TTS_GOOGLE_API_KEY("tts.googleApiKey", ConfigType.STRING, false, "Google Cloud Text-to-Speech API key; blank disables reading messages aloud"),
+    TTS_VOICE("tts.voice", ConfigType.STRING, false, "Google Cloud Text-to-Speech voice name, e.g. cmn-TW-Wavenet-A"),
+    TTS_MONTHLY_LIMIT("tts.monthlyCharacterLimit", ConfigType.LONG, false, "Stop reading aloud once this many characters were sent to Google this month"),
+    TTS_VOLUME("tts.volume", ConfigType.INT, false, "Volume of the reading voice (0-150, 100 = unchanged)"),
+    TTS_MAX_LENGTH("tts.maxLength", ConfigType.INT, false, "Longest message read aloud, in characters; longer ones are cut"),
     
     // Numeric options
     MAX_SECONDS("playback.maxTrackSeconds", ConfigType.LONG, false, "Maximum track length in seconds (0 = no limit)"),
